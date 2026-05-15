@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %} | PDF Yuklash{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Upload wrapper ───────────────────────────────────────── */
+.upload-wrap {
+    max-width: 560px;
+    margin: 0 auto;
+}
+.upload-hero {
+    text-align: center;
+    margin-bottom: 32px;
+}
+.upload-hero .hero-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+    border-radius: 22px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 30px;
+    box-shadow: 0 8px 28px rgba(37,99,235,.35);
+    margin-bottom: 20px;
+}
+.upload-hero h1 {
+    font-size: 1.6rem; font-weight: 800;
+    color: var(--c-text); letter-spacing: -.4px;
+    margin-bottom: 8px;
+}
+.upload-hero p {
+    font-size: 14px; color: var(--c-muted);
+    max-width: 380px; margin: 0 auto;
+}
+
+.upload-body {
+    padding: 36px 40px 40px;
+}
+
+/* Field */
+.form-field { margin-bottom: 22px; }
+.form-field label {
+    display: block; font-size: 13px; font-weight: 700;
+    color: var(--c-muted); text-transform: uppercase;
+    letter-spacing: .5px; margin-bottom: 8px;
+}
+.form-field input[type="text"] {
+    width: 100%; padding: 12px 16px;
+    background: var(--c-surface-2);
+    border: 1.5px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    font-size: 14px; color: var(--c-text);
+    outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.form-field input[type="text"]:focus {
+    border-color: var(--c-primary);
+    box-shadow: 0 0 0 4px rgba(37,99,235,.1);
+    background: #fff;
+}
+
+/* Drop zone */
+.drop-zone {
+    border: 2px dashed var(--c-border);
+    border-radius: var(--radius);
+    padding: 48px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .25s, background .25s, transform .2s;
+    background: var(--c-surface-2);
+    position: relative; overflow: hidden;
+}
+.drop-zone::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(37,99,235,.04), rgba(99,102,241,.04));
+    opacity: 0; transition: opacity .25s;
+}
+.drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--c-primary);
+    background: var(--c-primary-l);
+    transform: translateY(-2px);
+}
+.drop-zone:hover::before, .drop-zone.dragover::before { opacity: 1; }
+.drop-zone .dz-icon {
+    font-size: 2.8rem; color: var(--c-muted-l);
+    margin-bottom: 14px;
+    transition: color .25s, transform .25s;
+    display: block;
+}
+.drop-zone:hover .dz-icon, .drop-zone.dragover .dz-icon {
+    color: var(--c-primary);
+    transform: scale(1.1) translateY(-4px);
+}
+.drop-zone .dz-title {
+    font-size: 15px; font-weight: 700; color: var(--c-text);
+    margin-bottom: 6px;
+}
+.drop-zone .dz-sub {
+    font-size: 13px; color: var(--c-muted);
+}
+.drop-zone .dz-badge {
+    display: inline-block; margin-top: 14px;
+    padding: 4px 12px; background: var(--c-surface);
+    border: 1px solid var(--c-border); border-radius: 20px;
+    font-size: 11px; font-weight: 700; color: var(--c-muted);
+    text-transform: uppercase; letter-spacing: .5px;
+}
+
+/* File preview */
+.file-preview {
+    display: none;
+    align-items: center; gap: 14px;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border: 1.5px solid #86efac;
+    border-radius: var(--radius-sm);
+    margin-top: 16px;
+    animation: fadeUp .3s var(--ease) both;
+}
+.file-preview .fp-icon {
+    font-size: 26px; color: #dc2626; flex-shrink: 0;
+}
+.file-preview .fp-name {
+    font-size: 14px; font-weight: 700; color: #166534;
+    word-break: break-all;
+}
+.file-preview .fp-size {
+    font-size: 12px; color: #4ade80; margin-top: 2px;
+}
+
+/* Error alert */
+.alert-error {
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    border: 1px solid #fca5a5;
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    font-size: 13px; color: #991b1b;
+}
+.alert-error i { color: #ef4444; }
+
+/* Submit button */
+.btn-submit {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+    color: #fff; font-size: 15px; font-weight: 700;
+    border: none; border-radius: var(--radius);
+    cursor: pointer; text-decoration: none;
+    box-shadow: 0 6px 24px rgba(37,99,235,.35);
+    transition: transform .2s var(--ease), box-shadow .2s;
+    margin-top: 28px;
+}
+.btn-submit:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 36px rgba(37,99,235,.45);
+}
+.btn-submit:disabled {
+    opacity: .55; cursor: not-allowed;
+    background: var(--c-muted-l);
+    box-shadow: none;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="upload-wrap anim-fade-up">
+
+    <!-- Hero heading (outside card) -->
+    <div class="upload-hero">
+        <div class="hero-icon">
+            <i class="bi bi-cloud-arrow-up-fill"></i>
+        </div>
+        <h1>PDF Yuklash</h1>
+        <p>Yangi sertifikat yuklang — UUID va QR kod avtomatik yaratiladi</p>
+    </div>
+
+    <div class="card-glass upload-body">
+
+        {% if errors %}
+        <div class="alert-error">
+            {% for e in errors %}
+            <div><i class="bi bi-exclamation-circle-fill me-2"></i>{{ e }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+            {% csrf_token %}
+            <input type="file" name="pdf" id="pdfInput" accept=".pdf" style="display:none;">
+
+            <div class="form-field">
+                <label for="title">Sarlavha <span style="font-weight:400;text-transform:none;letter-spacing:0;">(ixtiyoriy)</span></label>
+                <input type="text" name="title" id="title"
+                       placeholder="masalan: Alibek Toshmatov — B2 Sertifikat"
+                       maxlength="255"
+                       value="{{ request.POST.title|default:'' }}">
+            </div>
+
+            <div class="drop-zone" id="dropZone" onclick="document.getElementById('pdfInput').click()">
+                <i class="bi bi-file-earmark-pdf dz-icon"></i>
+                <div class="dz-title">PDF ni bu yerga tashlang</div>
+                <div class="dz-sub">yoki faylni tanlash uchun bosing</div>
+                <div class="dz-badge"><i class="bi bi-shield-check me-1"></i>Maks. 20 MB</div>
+            </div>
+
+            <div class="file-preview" id="filePreview">
+                <i class="bi bi-file-earmark-pdf-fill fp-icon"></i>
+                <div>
+                    <div class="fp-name" id="fpName"></div>
+                    <div class="fp-size" id="fpSize"></div>
+                </div>
+                <i class="bi bi-check-circle-fill ms-auto" style="color:#22c55e;font-size:20px;flex-shrink:0;"></i>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-submit" disabled>
+                <i class="bi bi-cloud-arrow-up-fill" style="font-size:18px;"></i>
+                Yuklash
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+    var inp  = document.getElementById('pdfInput'),
+        zone = document.getElementById('dropZone'),
+        prev = document.getElementById('filePreview'),
+        nm   = document.getElementById('fpName'),
+        sz   = document.getElementById('fpSize'),
+        btn  = document.getElementById('submitBtn'),
+        form = document.getElementById('uploadForm');
+
+    function fmt(b){ return b>1048576?(b/1048576).toFixed(1)+' MB':(b/1024).toFixed(0)+' KB'; }
+
+    function activate(f){
+        if(!f) return;
+        nm.textContent  = f.name;
+        sz.textContent  = fmt(f.size) + ' • tayyor';
+        prev.style.display = 'flex';
+        btn.disabled = false;
+    }
+
+    inp.addEventListener('change', function(){ activate(this.files[0]); });
+
+    zone.addEventListener('dragover',  function(e){ e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', function(){  zone.classList.remove('dragover'); });
+    zone.addEventListener('drop', function(e){
+        e.preventDefault(); zone.classList.remove('dragover');
+        var f = e.dataTransfer.files[0];
+        if(f && (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'))){
+            var dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files;
+            activate(f);
+        }
+    });
+
+    form.addEventListener('submit', function(){
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:18px;height:18px;"></span>&nbsp; Yuklanmoqda…';
+    });
+})();
+</script>
+{% endblock %}

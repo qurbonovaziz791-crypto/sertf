@@ -1,0 +1,255 @@
+body {
+    background-color: #fafafa;
+    color: #262626;
+    margin: 0;
+}
+
+.profile-container {
+    max-width: 935px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 20px 0;
+}
+
+.profile-header-desktop {
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+    margin-bottom: 24px;
+}
+
+.profile-avatar-wrapper {
+    flex: 0 0 190px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-right: 18px;
+    min-height: 160px;
+}
+
+.profile-avatar {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #ff6b35;
+    box-shadow: 0 2px 12px rgba(255, 107, 53, 0.2);
+}
+
+.profile-info {
+    flex: 1;
+    min-width: 0;
+    padding-left: 10px;
+}
+
+.profile-info-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.profile-username {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    margin-right: 0;
+    margin-bottom: 0;
+    font-weight: 400;
+}
+
+/* Modern Gradient tick for users */
+.verified-badge {
+    color: #ff6b35;
+    font-size: 1.2rem;
+    position: relative;
+    top: -4px;
+}
+
+.edit-profile-btn {
+    background-color: #fff5f2;
+    color: #ff4b2b;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 7px 16px;
+    text-decoration: none;
+    font-size: 14px;
+    margin-right: 10px;
+    transition: all 0.2s;
+    border: 1px solid #ffe4dd;
+}
+
+.edit-profile-btn:hover {
+    background-color: #ffe4dd;
+    color: #e63e1a;
+}
+
+.profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.profile-bio p {
+    margin: 0 0 8px;
+}
+
+.profile-bio-layout {
+    display: block;
+}
+
+.profile-bio-side {
+    margin-top: 8px;
+}
+
+.profile-region {
+    margin: 0 0 6px;
+}
+
+.profile-bio-name {
+    font-weight: 600;
+    font-size: 0.96rem;
+}
+
+.profile-links {
+    margin-top: 8px;
+}
+.profile-links a {
+    color: #ff4b2b;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 2px;
+}
+.profile-links a:hover {
+    color: #ff416c;
+}
+
+.profile-links-extra {
+    margin-top: 2px;
+}
+
+.more-links-btn {
+    border: 0;
+    background: transparent;
+    color: #ff6b35;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 3px 0;
+    margin-top: 2px;
+    cursor: pointer;
+}
+
+.more-links-btn:hover {
+    color: #ff4b2b;
+}
+
+/* Mobile responsive */
+@media (max-width: 735px) {
+    .profile-container {
+        padding: 12px 10px 0;
+    }
+
+    .profile-header-desktop {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr);
+        margin-bottom: 16px;
+        padding: 0;
+        gap: 10px;
+        align-items: start;
+    }
+    
+    .profile-avatar-wrapper {
+        margin-right: 0;
+        flex: 0 0 92px;
+        min-width: 92px;
+        min-height: 92px;
+    }
+
+    .profile-avatar {
+        width: 84px;
+        height: 84px;
+        border: 2px solid #ff6b35;
+    }
+    
+    .profile-username {
+        font-size: 1.1rem;
+        line-height: 1.3;
+    }
+    
+    .profile-info {
+        display: contents;
+        padding-left: 0;
+    }
+
+    .profile-info-header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 10px;
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .profile-actions {
+        display: flex;
+        width: 100%;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+
+    .profile-actions .edit-profile-btn:first-child {
+        flex: 1;
+        text-align: center;
+        margin-right: 0;
+        padding: 8px 12px;
+    }
+
+    .profile-actions .edit-profile-btn:last-child {
+        margin-right: 0;
+        min-width: 40px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        padding: 8px 10px;
+    }
+
+    .profile-bio {
+        padding-top: 2px;
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .profile-bio-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+        gap: 4px;
+        align-items: start;
+    }
+
+    .profile-bio-main {
+        min-width: 0;
+    }
+
+    .profile-bio-side {
+        min-width: 0;
+        margin-top: 0;
+        padding-left: 0;
+        border-left: 0;
+        margin-left: -6px;
+    }
+
+    .profile-region {
+        margin-bottom: 2px;
+    }
+
+    .profile-bio-name,
+    .profile-bio p {
+        text-align: left;
+    }
+
+    .profile-links a {
+        max-width: 100%;
+        margin-bottom: 2px;
+    }
+}

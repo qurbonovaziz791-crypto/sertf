@@ -1,0 +1,268 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEFR{% block title %}{% endblock %}</title>
+    <meta name="description" content="CEFR — Sertifikat tekshiruv tizimi">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/css/bootstrap-icons.min.css' %}">
+    <style>
+        /* ── Design Tokens ─────────────────────────────────────────── */
+        :root {
+            --c-primary:     #2563eb;
+            --c-primary-d:   #1d4ed8;
+            --c-primary-l:   #dbeafe;
+            --c-accent:      #6366f1;
+            --c-success:     #10b981;
+            --c-danger:      #ef4444;
+            --c-bg:          #f1f5f9;
+            --c-surface:     #ffffff;
+            --c-surface-2:   #f8fafc;
+            --c-border:      #e2e8f0;
+            --c-text:        #0f172a;
+            --c-muted:       #64748b;
+            --c-muted-l:     #94a3b8;
+            --radius-sm:     8px;
+            --radius:        14px;
+            --radius-lg:     20px;
+            --shadow-sm:     0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+            --shadow:        0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.05);
+            --shadow-lg:     0 12px 40px rgba(0,0,0,.12), 0 4px 12px rgba(0,0,0,.08);
+            --shadow-color:  0 8px 30px rgba(37,99,235,.25);
+            --ease:          cubic-bezier(.4,0,.2,1);
+            --ease-spring:   cubic-bezier(.34,1.56,.64,1);
+        }
+
+        /* ── Reset & Base ──────────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            background: var(--c-bg);
+            color: var(--c-text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                         'Inter', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Dot background pattern ────────────────────────────────── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+            background-size: 28px 28px;
+            opacity: .4;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Navbar ────────────────────────────────────────────────── */
+        .site-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255,255,255,.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(226,232,240,.8);
+            padding: 0;
+        }
+        .site-nav .nav-inner {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 24px;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: var(--c-text);
+            letter-spacing: -.4px;
+        }
+        .nav-brand .brand-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .nav-brand span { background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; }
+        .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+        /* ── Buttons ────────────────────────────────────────────────── */
+        .btn-primary-custom {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 9px 20px;
+            background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+            color: #fff !important; font-weight: 600; font-size: 14px;
+            border: none; border-radius: var(--radius-sm);
+            text-decoration: none; cursor: pointer;
+            box-shadow: 0 4px 14px rgba(37,99,235,.35);
+            transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+        }
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(37,99,235,.45);
+        }
+        .btn-primary-custom:active { transform: translateY(0) scale(.97); }
+
+        .btn-ghost {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 9px 16px;
+            background: transparent; color: var(--c-muted) !important;
+            font-weight: 500; font-size: 14px;
+            border: 1.5px solid var(--c-border); border-radius: var(--radius-sm);
+            text-decoration: none; cursor: pointer;
+            transition: all .2s var(--ease);
+        }
+        .btn-ghost:hover { border-color: var(--c-primary); color: var(--c-primary) !important;
+            background: var(--c-primary-l); }
+
+        /* ── Cards ──────────────────────────────────────────────────── */
+        .card-glass {
+            background: rgba(255,255,255,.95);
+            border: 1px solid rgba(226,232,240,.9);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── Page wrapper ───────────────────────────────────────────── */
+        .page-content {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── Footer ─────────────────────────────────────────────────── */
+        .site-footer {
+            border-top: 1px solid var(--c-border);
+            padding: 24px;
+            text-align: center;
+            color: var(--c-muted-l);
+            font-size: 13px;
+            background: rgba(255,255,255,.7);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── Toast ──────────────────────────────────────────────────── */
+        .toast-custom {
+            position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+            background: var(--c-text); color: #fff;
+            padding: 12px 20px; border-radius: 12px;
+            font-size: 14px; font-weight: 500;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(80px); opacity: 0;
+            transition: transform .4s var(--ease-spring), opacity .3s;
+            pointer-events: none;
+        }
+        .toast-custom.show { transform: translateY(0); opacity: 1; }
+        .toast-custom.success { background: var(--c-success); }
+
+        /* ── Animations ─────────────────────────────────────────────── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(.94); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        @keyframes shimmer {
+            0%   { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .anim-fade-up  { animation: fadeUp  .5s var(--ease) both; }
+        .anim-scale-in { animation: scaleIn .4s var(--ease) both; }
+        .anim-delay-1  { animation-delay: .1s; }
+        .anim-delay-2  { animation-delay: .2s; }
+        .anim-delay-3  { animation-delay: .3s; }
+
+        /* ── Scrollbar ──────────────────────────────────────────────── */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="site-nav">
+    <div class="nav-inner">
+        <a href="/cefr/" class="nav-brand">
+            <div class="brand-icon"><i class="bi bi-award-fill"></i></div>
+            <span>CEFR</span>
+        </a>
+        <div class="nav-actions">
+            {% if user.is_staff %}
+            <a href="/cefr/upload/" class="btn-primary-custom">
+                <i class="bi bi-cloud-upload"></i>Yuklash
+            </a>
+            <a href="/admin/" class="btn-ghost">
+                <i class="bi bi-grid-3x3-gap"></i>Admin
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Main -->
+<div class="page-content">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+    <i class="bi bi-shield-check me-1 text-primary"></i>
+    CEFR Sertifikat tizimi &copy; 2025 — Barcha sertifikatlar xavfsiz saqlanadi
+</footer>
+
+<!-- Toast -->
+<div class="toast-custom" id="globalToast"></div>
+
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script>
+function showToast(msg, type) {
+    var t = document.getElementById('globalToast');
+    t.textContent = msg;
+    t.className = 'toast-custom show' + (type === 'success' ? ' success' : '');
+    setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function copyToClipboard(text, label) {
+    navigator.clipboard.writeText(text).then(function() {
+        showToast((label || 'Nusxalandi') + ' ✓', 'success');
+    });
+}
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

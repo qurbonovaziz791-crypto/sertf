@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+{% block title %} | Sertifikatlar{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Page header ──────────────────────────────────────────── */
+.list-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    margin-bottom: 28px;
+}
+.list-title { font-size: 1.5rem; font-weight: 800; color: var(--c-text);
+    letter-spacing: -.4px; margin: 0; }
+.list-sub { font-size: 13px; color: var(--c-muted); margin: 4px 0 0; }
+
+/* ── Stats strip ──────────────────────────────────────────── */
+.stats-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+@media(max-width:640px){ .stats-strip { grid-template-columns: 1fr 1fr; } }
+.stat-card {
+    padding: 20px 22px;
+    border-radius: var(--radius);
+    display: flex; align-items: center; gap: 16px;
+}
+.stat-card .sc-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+}
+.sc-blue  .sc-icon { background: var(--c-primary-l); color: var(--c-primary); }
+.sc-green .sc-icon { background: #dcfce7; color: #16a34a; }
+.sc-indigo .sc-icon { background: #ede9fe; color: #7c3aed; }
+.stat-card .sc-val {
+    font-size: 1.6rem; font-weight: 800; color: var(--c-text); line-height: 1;
+}
+.stat-card .sc-lbl {
+    font-size: 12px; color: var(--c-muted); font-weight: 600;
+    text-transform: uppercase; letter-spacing: .5px; margin-top: 3px;
+}
+
+/* ── Table card ───────────────────────────────────────────── */
+.table-card { overflow: hidden; }
+.table-card table { margin: 0; width: 100%; border-collapse: collapse; }
+.table-card thead th {
+    background: var(--c-surface-2);
+    font-size: 11px; font-weight: 700;
+    color: var(--c-muted); text-transform: uppercase; letter-spacing: .8px;
+    border-bottom: 1px solid var(--c-border);
+    padding: 14px 18px; white-space: nowrap;
+}
+.table-card tbody tr {
+    transition: background .15s;
+    border-bottom: 1px solid var(--c-border);
+}
+.table-card tbody tr:last-child { border-bottom: none; }
+.table-card tbody tr:hover { background: var(--c-primary-l); }
+.table-card tbody td { padding: 14px 18px; vertical-align: middle; }
+
+.row-num { font-size: 12px; color: var(--c-muted-l); font-weight: 600; }
+.uuid-chip {
+    font-family: 'SF Mono','Fira Code',monospace;
+    font-size: 11.5px; color: var(--c-muted);
+    background: var(--c-surface-2);
+    border: 1px solid var(--c-border);
+    padding: 3px 8px; border-radius: 5px;
+    cursor: pointer; transition: all .15s;
+    white-space: nowrap;
+}
+.uuid-chip:hover { border-color: var(--c-primary); color: var(--c-primary); }
+.cert-title-cell {
+    font-size: 14px; font-weight: 600; color: var(--c-text);
+    max-width: 200px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+}
+.cert-noname { color: var(--c-muted-l); font-style: italic; font-weight: 400; }
+.date-cell { font-size: 13px; color: var(--c-muted); white-space: nowrap; }
+.dl-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px;
+    background: var(--c-primary-l); color: var(--c-primary);
+    font-size: 12px; font-weight: 700;
+}
+
+/* Action icon buttons */
+.action-btn {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; border: none; cursor: pointer;
+    transition: all .15s; text-decoration: none;
+    flex-shrink: 0;
+}
+.ab-blue   { background: var(--c-primary-l); color: var(--c-primary); }
+.ab-blue:hover  { background: var(--c-primary); color: #fff; }
+.ab-green  { background: #dcfce7; color: #16a34a; }
+.ab-green:hover { background: #16a34a; color: #fff; }
+.ab-red    { background: #fef2f2; color: #dc2626; }
+.ab-red:hover   { background: #dc2626; color: #fff; }
+
+/* Empty state */
+.empty-state {
+    padding: 72px 24px; text-align: center;
+}
+.empty-state .es-icon {
+    font-size: 3.5rem; color: var(--c-muted-l); margin-bottom: 16px;
+    display: block;
+}
+.empty-state h3 { font-size: 1.1rem; font-weight: 700; color: var(--c-text); margin-bottom: 8px; }
+.empty-state p  { color: var(--c-muted); font-size: 14px; margin-bottom: 20px; }
+
+/* Pagination */
+.pag-wrap { display: flex; justify-content: center; margin-top: 24px; gap: 6px; }
+.pag-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; text-decoration: none;
+    border: 1.5px solid var(--c-border); color: var(--c-muted);
+    transition: all .15s;
+}
+.pag-btn:hover { border-color: var(--c-primary); color: var(--c-primary); background: var(--c-primary-l); }
+.pag-btn.active { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+.pag-btn.disabled { opacity: .35; pointer-events: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="list-header anim-fade-up">
+    <div>
+        <h1 class="list-title"><i class="bi bi-files me-2" style="color:var(--c-primary);"></i>Sertifikatlar</h1>
+        <p class="list-sub">Jami <strong>{{ page.paginator.count }}</strong> ta sertifikat ro'yxatdan o'tgan</p>
+    </div>
+    <a href="{% url 'certificate_upload' %}" class="btn-primary-custom">
+        <i class="bi bi-plus-lg"></i>Yangi yuklash
+    </a>
+</div>
+
+<!-- Stats strip -->
+<div class="stats-strip anim-fade-up" style="animation-delay:.05s;">
+    <div class="card-glass stat-card sc-blue">
+        <div class="sc-icon"><i class="bi bi-files"></i></div>
+        <div>
+            <div class="sc-val">{{ page.paginator.count }}</div>
+            <div class="sc-lbl">Jami</div>
+        </div>
+    </div>
+    <div class="card-glass stat-card sc-green">
+        <div class="sc-icon"><i class="bi bi-cloud-arrow-down-fill"></i></div>
+        <div>
+            <div class="sc-val">{{ total_downloads|default:"0" }}</div>
+            <div class="sc-lbl">Yuklandi</div>
+        </div>
+    </div>
+    <div class="card-glass stat-card sc-indigo">
+        <div class="sc-icon"><i class="bi bi-calendar3"></i></div>
+        <div>
+            <div class="sc-val">{{ page.paginator.num_pages }}</div>
+            <div class="sc-lbl">Sahifalar</div>
+        </div>
+    </div>
+</div>
+
+<!-- Table -->
+{% if page.object_list %}
+<div class="card-glass table-card anim-fade-up" style="animation-delay:.1s;">
+    <table>
+        <thead>
+            <tr>
+                <th style="width:44px;">#</th>
+                <th>UUID</th>
+                <th>Sarlavha</th>
+                <th>Sana</th>
+                <th>Yuklandi</th>
+                <th style="width:110px;">Amallar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cert in page.object_list %}
+            <tr>
+                <td class="row-num">{{ forloop.counter0|add:page.start_index }}</td>
+                <td>
+                    <span class="uuid-chip"
+                          onclick="copyToClipboard('{{ cert.uuid }}','UUID')"
+                          title="Nusxalash">
+                        {{ cert.uuid|stringformat:"s"|slice:":8" }}…
+                    </span>
+                </td>
+                <td>
+                    <span class="cert-title-cell" title="{{ cert.title }}">
+                        {% if cert.title %}{{ cert.title }}{% else %}<span class="cert-noname">Nomsiz</span>{% endif %}
+                    </span>
+                </td>
+                <td class="date-cell">{{ cert.uploaded_at|date:"d.m.Y" }}<br>
+                    <span style="font-size:11px;color:var(--c-muted-l);">{{ cert.uploaded_at|date:"H:i" }}</span>
+                </td>
+                <td>
+                    <span class="dl-badge"><i class="bi bi-download"></i>{{ cert.download_count }}</span>
+                </td>
+                <td>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                        <a href="{% url 'certificate_detail' cert.uuid %}"
+                           class="action-btn ab-blue" title="Detail" target="_blank">
+                            <i class="bi bi-qr-code"></i>
+                        </a>
+                        <a href="{% url 'certificate_download' cert.uuid %}"
+                           class="action-btn ab-green" title="PDF" target="_blank">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                        </a>
+                        <form method="POST"
+                              action="{% url 'certificate_delete' cert.uuid %}"
+                              onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?');"
+                              style="margin:0;">
+                            {% csrf_token %}
+                            <button type="submit" class="action-btn ab-red" title="O'chirish">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if page.has_other_pages %}
+<div class="pag-wrap anim-fade-up" style="animation-delay:.15s;">
+    {% if page.has_previous %}
+    <a class="pag-btn" href="?page={{ page.previous_page_number }}">
+        <i class="bi bi-chevron-left"></i>
+    </a>
+    {% else %}
+    <span class="pag-btn disabled"><i class="bi bi-chevron-left"></i></span>
+    {% endif %}
+
+    {% for n in page.paginator.page_range %}
+    <a class="pag-btn {% if n == page.number %}active{% endif %}" href="?page={{ n }}">{{ n }}</a>
+    {% endfor %}
+
+    {% if page.has_next %}
+    <a class="pag-btn" href="?page={{ page.next_page_number }}">
+        <i class="bi bi-chevron-right"></i>
+    </a>
+    {% else %}
+    <span class="pag-btn disabled"><i class="bi bi-chevron-right"></i></span>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="card-glass anim-fade-up" style="animation-delay:.1s;">
+    <div class="empty-state">
+        <i class="bi bi-inbox es-icon"></i>
+        <h3>Sertifikatlar yo'q</h3>
+        <p>Hali hech qanday sertifikat yuklanmagan</p>
+        <a href="{% url 'certificate_upload' %}" class="btn-primary-custom">
+            <i class="bi bi-plus-lg"></i>Birinchi sertifikatni yuklang
+        </a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

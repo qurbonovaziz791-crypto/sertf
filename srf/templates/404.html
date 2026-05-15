@@ -1,0 +1,159 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEFR | 404 — Sahifa topilmadi</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/css/bootstrap-icons.min.css' %}">
+    <style>
+        :root {
+            --c-primary: #2563eb; --c-accent: #6366f1;
+            --c-bg: #f1f5f9; --c-surface: #ffffff;
+            --c-border: #e2e8f0; --c-text: #0f172a;
+            --c-muted: #64748b; --c-muted-l: #94a3b8;
+            --radius: 14px; --radius-lg: 20px;
+            --shadow: 0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.05);
+            --ease: cubic-bezier(.4,0,.2,1);
+            --ease-spring: cubic-bezier(.34,1.56,.64,1);
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--c-bg);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+            background-size: 28px 28px;
+            opacity: .4; pointer-events: none;
+        }
+
+        /* Floating blobs */
+        .blob {
+            position: fixed; border-radius: 50%;
+            filter: blur(80px); opacity: .18; pointer-events: none;
+            animation: blobFloat 8s ease-in-out infinite;
+        }
+        .blob-1 { width: 420px; height: 420px; background: var(--c-primary);
+                  top: -120px; left: -120px; animation-delay: 0s; }
+        .blob-2 { width: 320px; height: 320px; background: var(--c-accent);
+                  bottom: -80px; right: -80px; animation-delay: -3s; }
+        @keyframes blobFloat {
+            0%,100% { transform: translateY(0) scale(1); }
+            50%      { transform: translateY(-30px) scale(1.05); }
+        }
+
+        .wrap {
+            position: relative; z-index: 1;
+            text-align: center;
+            max-width: 460px;
+            padding: 56px 48px;
+            background: rgba(255,255,255,.92);
+            border: 1px solid rgba(226,232,240,.9);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            animation: scaleIn .5s var(--ease-spring) both;
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(.9) translateY(20px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .err-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 14px; border-radius: 20px;
+            background: #fef2f2; color: #dc2626;
+            font-size: 12px; font-weight: 700;
+            letter-spacing: .5px; text-transform: uppercase;
+            margin-bottom: 20px;
+            border: 1px solid #fca5a5;
+        }
+
+        .err-code {
+            font-size: 6.5rem; font-weight: 900; line-height: 1;
+            background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -4px;
+        }
+        .err-title {
+            font-size: 1.35rem; font-weight: 800;
+            color: var(--c-text); margin-bottom: 12px;
+        }
+        .err-desc {
+            color: var(--c-muted); font-size: 14px;
+            line-height: 1.65; margin-bottom: 32px;
+        }
+        .err-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .btn-primary-err {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+            color: #fff; font-weight: 700; font-size: 14px;
+            border: none; border-radius: var(--radius);
+            text-decoration: none; cursor: pointer;
+            box-shadow: 0 6px 20px rgba(37,99,235,.35);
+            transition: transform .2s var(--ease), box-shadow .2s;
+        }
+        .btn-primary-err:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(37,99,235,.45);
+            color: #fff;
+        }
+        .btn-ghost-err {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 24px;
+            background: transparent; color: var(--c-muted);
+            font-weight: 600; font-size: 14px;
+            border: 1.5px solid var(--c-border); border-radius: var(--radius);
+            text-decoration: none; cursor: pointer;
+            transition: all .2s var(--ease);
+        }
+        .btn-ghost-err:hover {
+            border-color: var(--c-primary); color: var(--c-primary);
+            background: #dbeafe;
+        }
+        .err-footer {
+            margin-top: 28px; padding-top: 20px;
+            border-top: 1px solid var(--c-border);
+            font-size: 12px; color: var(--c-muted-l);
+        }
+    </style>
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="wrap">
+        <div class="err-badge">
+            <i class="bi bi-exclamation-triangle-fill"></i>Xato 404
+        </div>
+        <div class="err-code">404</div>
+        <h1 class="err-title">Sahifa topilmadi</h1>
+        <p class="err-desc">
+            Siz qidirayotgan sahifa mavjud emas yoki sertifikat
+            o'chirilgan bo'lishi mumkin. Havola noto'g'ri bo'lishi ham mumkin.
+        </p>
+        <div class="err-actions">
+            <a href="/cefr/" class="btn-primary-err">
+                <i class="bi bi-house-fill"></i>Bosh sahifa
+            </a>
+            <button onclick="history.back()" class="btn-ghost-err">
+                <i class="bi bi-arrow-left"></i>Orqaga
+            </button>
+        </div>
+        <div class="err-footer">
+            <i class="bi bi-shield-check me-1" style="color:var(--c-primary);"></i>
+            CEFR Sertifikat tizimi &copy; 2025
+        </div>
+    </div>
+</body>
+</html>

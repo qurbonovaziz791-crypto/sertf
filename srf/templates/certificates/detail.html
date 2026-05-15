@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %} | {{ cert.title|default:"Sertifikat" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Layout ──────────────────────────────────────────────────────── */
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 28px;
+    align-items: start;
+}
+@media (max-width: 860px) {
+    .detail-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Left card ───────────────────────────────────────────────────── */
+.cert-main {
+    padding: 40px 40px 36px;
+}
+.cert-type-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px;
+    background: var(--c-primary-l);
+    color: var(--c-primary);
+    border-radius: 20px; font-size: 12px; font-weight: 700;
+    letter-spacing: .4px; text-transform: uppercase;
+    margin-bottom: 20px;
+}
+.cert-title {
+    font-size: 1.85rem; font-weight: 800;
+    color: var(--c-text); line-height: 1.25;
+    letter-spacing: -.5px; margin-bottom: 8px;
+}
+.cert-uuid {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12px; color: var(--c-muted-l);
+    background: var(--c-surface-2);
+    padding: 6px 12px; border-radius: 6px;
+    border: 1px solid var(--c-border);
+    display: inline-block; margin-bottom: 32px;
+    cursor: pointer; transition: border-color .2s;
+    user-select: all;
+}
+.cert-uuid:hover { border-color: var(--c-primary); color: var(--c-primary); }
+
+/* Stats row */
+.stats-row {
+    display: flex; gap: 0;
+    background: var(--c-surface-2);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    overflow: hidden; margin-bottom: 32px;
+}
+.stat-item {
+    flex: 1; padding: 16px 20px; text-align: center;
+    border-right: 1px solid var(--c-border);
+    transition: background .2s;
+}
+.stat-item:last-child { border-right: none; }
+.stat-item:hover { background: var(--c-primary-l); }
+.stat-val {
+    font-size: 1.4rem; font-weight: 800; color: var(--c-primary);
+    line-height: 1; margin-bottom: 4px;
+}
+.stat-lbl { font-size: 11px; color: var(--c-muted); font-weight: 600;
+    text-transform: uppercase; letter-spacing: .5px; }
+
+/* Link box */
+.link-row {
+    display: flex; align-items: center; gap: 0;
+    background: var(--c-surface-2);
+    border: 1.5px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden; margin-bottom: 24px;
+    transition: border-color .2s;
+}
+.link-row:focus-within { border-color: var(--c-primary); }
+.link-text {
+    flex: 1; padding: 13px 16px;
+    font-family: 'SF Mono','Fira Code',monospace;
+    font-size: 12.5px; color: var(--c-muted);
+    white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis;
+}
+.link-copy-btn {
+    padding: 13px 18px;
+    background: none; border: none; border-left: 1.5px solid var(--c-border);
+    color: var(--c-muted); font-size: 16px; cursor: pointer;
+    transition: all .2s; flex-shrink: 0;
+}
+.link-copy-btn:hover { background: var(--c-primary-l); color: var(--c-primary); }
+
+/* Action buttons */
+.btn-download-main {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+    color: #fff !important; font-size: 15px; font-weight: 700;
+    border: none; border-radius: var(--radius);
+    text-decoration: none; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(37,99,235,.35);
+    transition: transform .2s var(--ease), box-shadow .2s;
+    margin-bottom: 10px;
+}
+.btn-download-main:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 36px rgba(37,99,235,.45);
+}
+.btn-download-main:active { transform: scale(.98); }
+
+.btn-outline-action {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 12px;
+    background: #fff; border: 1.5px solid var(--c-border);
+    color: var(--c-muted) !important; font-size: 14px; font-weight: 600;
+    border-radius: var(--radius); text-decoration: none; cursor: pointer;
+    transition: all .2s;
+}
+.btn-outline-action:hover { border-color: var(--c-primary); color: var(--c-primary) !important;
+    background: var(--c-primary-l); }
+
+/* ── Right QR card ───────────────────────────────────────────────── */
+.qr-card { padding: 32px 28px; text-align: center; }
+.qr-card-header {
+    font-size: 12px; font-weight: 700; color: var(--c-muted);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 24px;
+}
+
+.qr-frame {
+    position: relative; display: inline-block;
+    padding: 16px; background: #fff;
+    border: 1px solid var(--c-border); border-radius: 18px;
+    box-shadow: var(--shadow); margin-bottom: 20px;
+}
+.qr-frame::before {
+    content: ''; position: absolute;
+    inset: -1px; border-radius: 19px;
+    background: linear-gradient(135deg, rgba(37,99,235,.2), rgba(99,102,241,.2));
+    z-index: -1;
+}
+.qr-frame img {
+    display: block; width: 200px; height: 200px;
+    border-radius: 8px;
+    transition: transform .3s var(--ease);
+}
+.qr-frame:hover img { transform: scale(1.04); }
+
+.qr-hint {
+    font-size: 12.5px; color: var(--c-muted); line-height: 1.55;
+    margin-bottom: 20px;
+}
+.qr-hint i { color: var(--c-primary); }
+
+.qr-save-btn {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    width: 100%; padding: 11px;
+    border: 1.5px solid var(--c-border); border-radius: var(--radius-sm);
+    background: #fff; color: var(--c-muted); font-size: 13px; font-weight: 600;
+    text-decoration: none; transition: all .2s;
+}
+.qr-save-btn:hover { border-color: var(--c-primary); color: var(--c-primary);
+    background: var(--c-primary-l); }
+
+/* ── Verified banner ─────────────────────────────────────────────── */
+.verified-banner {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border: 1px solid #86efac; border-radius: var(--radius);
+    margin-bottom: 24px;
+}
+.verified-banner .icon {
+    width: 36px; height: 36px; background: var(--c-success);
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; color: #fff; font-size: 16px; flex-shrink: 0;
+}
+.verified-banner p { margin: 0; font-size: 13px; color: #166534; font-weight: 500; }
+.verified-banner strong { color: #14532d; display: block; font-size: 14px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-grid anim-fade-up">
+
+    <!-- LEFT: Main info -->
+    <div class="card-glass cert-main">
+        <div class="cert-type-badge">
+            <i class="bi bi-file-earmark-pdf-fill"></i>
+            CEFR Sertifikat
+        </div>
+
+        <h1 class="cert-title">{{ cert.title|default:"Nomsiz sertifikat" }}</h1>
+
+        <div class="cert-uuid" onclick="copyToClipboard('{{ cert.uuid }}', 'UUID')" title="Nusxalash uchun bosing">
+            <i class="bi bi-fingerprint me-1"></i>{{ cert.uuid }}
+        </div>
+
+        <!-- Verified banner -->
+        <div class="verified-banner">
+            <div class="icon"><i class="bi bi-patch-check-fill"></i></div>
+            <div>
+                <strong>Haqiqiy sertifikat</strong>
+                <p>Bu sertifikat CEFR tizimida ro'yxatdan o'tgan va tasdiqlangan</p>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-val">{{ cert.download_count }}</div>
+                <div class="stat-lbl">Yuklangan</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val">{{ cert.uploaded_at|date:"d.m.Y" }}</div>
+                <div class="stat-lbl">Sana</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val">PDF</div>
+                <div class="stat-lbl">Format</div>
+            </div>
+        </div>
+
+        <!-- Link -->
+        <div class="link-row">
+            <div class="link-text" id="dl-url">{{ download_url }}</div>
+            <button class="link-copy-btn" onclick="copyToClipboard('{{ download_url }}', 'Havola')" title="Nusxalash">
+                <i class="bi bi-clipboard"></i>
+            </button>
+        </div>
+
+        <!-- Actions -->
+        <a href="{{ download_url }}" class="btn-download-main" target="_blank">
+            <i class="bi bi-cloud-arrow-down-fill" style="font-size:18px;"></i>
+            PDF ni yuklab olish
+        </a>
+        <a href="{{ download_url }}?download=1" class="btn-outline-action">
+            <i class="bi bi-save2"></i>
+            Qurilmaga saqlash
+        </a>
+    </div>
+
+    <!-- RIGHT: QR Card -->
+    <div class="card-glass qr-card anim-scale-in anim-delay-2">
+        <div class="qr-card-header">
+            <i class="bi bi-qr-code me-1"></i>QR Kod
+        </div>
+
+        <div class="qr-frame">
+            <img src="{% url 'certificate_qr' cert.uuid %}"
+                 alt="QR Kod" id="qrImg"
+                 loading="lazy">
+        </div>
+
+        <p class="qr-hint">
+            <i class="bi bi-phone me-1"></i>
+            Telefon kamerasini QR kodga tutib ushlab turing — PDF avtomatik ochiladi
+        </p>
+
+        <a href="{% url 'certificate_qr' cert.uuid %}"
+           download="qr-{{ cert.uuid }}.png"
+           class="qr-save-btn">
+            <i class="bi bi-download"></i>
+            QR ni saqlash (.png)
+        </a>
+    </div>
+
+</div>
+{% endblock %}
